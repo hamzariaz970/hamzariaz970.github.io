@@ -18,9 +18,21 @@ applyTheme(document.documentElement.dataset.theme || 'light');
 themeButton.hidden = false;
 themeButton.addEventListener('click', () => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(theme);
+  const animate = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  if (animate && document.startViewTransition) {
+    document.startViewTransition(() => applyTheme(theme));
+  } else {
+    document.body.classList.toggle('theme-changing', animate);
+    applyTheme(theme);
+  }
   try { localStorage.setItem('theme', theme); } catch {
     // The toggle still works when the browser cannot save a preference.
+  }
+});
+
+document.body.addEventListener('transitionend', event => {
+  if (event.target === document.body && event.propertyName === 'background-color') {
+    document.body.classList.remove('theme-changing');
   }
 });
 

@@ -375,6 +375,17 @@ details p { margin-top: 12px; font-size: 14px; color: var(--muted); max-width: 9
   .education-grades-columns { font-size: 12px; column-gap: 12px; }
   .transcript-summary dt { min-height: 3.7em; }
 }
+/* Crossfade the whole page, including the theme icon and label. */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: ease-in-out;
+}
+/* Browsers without View Transitions can still fade the individual colors. */
+body.theme-changing, .theme-changing *, .theme-changing .timeline li::before {
+  transition-property: background-color, color, border-color, outline-color, box-shadow;
+  transition-duration: 380ms;
+  transition-timing-function: ease-in-out;
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
