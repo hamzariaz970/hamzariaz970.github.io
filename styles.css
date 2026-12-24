@@ -255,17 +255,21 @@ details p { margin-top: 12px; font-size: 14px; color: var(--muted); max-width: 9
 .education-card[data-tone="lilac"] { background: var(--featured-background); --education-label: var(--accent-strong); --education-text: var(--muted); --education-line: var(--featured-border); }
 .education-card[data-tone="peach"] { background: var(--portrait-background); --education-label: var(--portrait-note); --education-text: var(--portrait-note); --education-line: var(--line); }
 .education-card .education-date { color: var(--education-label); font-size: 11px; letter-spacing: .7px; margin: 0 0 12px; }
-.education-card h4 { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.4; letter-spacing: -.3px; }
+.education-card h4 { margin: 0; text-wrap: balance; font-size: 19px; font-weight: 600; line-height: 1.4; letter-spacing: -.3px; }
 .education-card .education-school { color: var(--education-text); font-size: 13px; margin-top: 7px; }
-.education-result { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 24px; color: var(--education-text); font-size: 12px; }
-.education-result strong { color: var(--ink); font-size: 22px; font-weight: 600; white-space: nowrap; }
+.education-result { display: flex; justify-content: space-between; gap: 12px; margin: 18px 0 0; color: var(--education-text); font-size: 12px; }
+.education-result dd { margin: 0; line-height: 1.5; color: var(--ink); font-size: 22px; font-weight: 600; white-space: nowrap; }
 .education-result small { color: var(--education-text); font-size: 12px; font-weight: 400; }
 .education-card .education-detail { border-top: 1px solid var(--education-line); margin-top: 18px; padding-top: 16px; font-size: 13px; color: var(--education-text); }
-.education-grades { margin: 20px 0 0; padding-top: 10px; border-top: 1px solid var(--education-line); font-size: 13px; }
+.coursework { margin-top: 12px; }
+.coursework summary { padding-top: 0; color: var(--accent-strong); font-size: 13px; }
+.coursework p { margin-top: 6px; color: var(--education-text); font-size: 13px; }
+.education-card:has(.education-grades) { display: flex; flex-direction: column; }
+.education-grades { display: grid; flex-grow: 1; max-height: 270px; margin: 20px 0 0; padding-top: 10px; border-top: 1px solid var(--education-line); font-size: 13px; }
 .education-grades > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; }
 .education-grades dt { color: var(--education-text); }
 .education-grades dd { min-width: 34px; margin: 0; padding: 2px 7px; text-align: center; border-radius: 6px; background: var(--surface); font-size: 12px; font-weight: 600; }
-.education-grades-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 16px; }
+.education-grades-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 16px; }
 .education-grades-columns > div { gap: 6px; }
 .education-grades-columns dt { min-width: 0; overflow-wrap: anywhere; }
 .education-grades-columns dd { min-width: 28px; flex-shrink: 0; padding-inline: 4px; }

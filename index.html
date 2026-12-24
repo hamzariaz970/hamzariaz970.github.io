@@ -26,7 +26,7 @@
         : prefersDark ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
   <script src="script.js?v=5" defer></script>
   <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Person","name":"Hamza Riaz","url":"https://hamzariaz970.github.io/","image":"https://hamzariaz970.github.io/assets/hamza-riaz.jpg","email":"mailto:hamzariaz999@gmail.com","alumniOf":{"@type":"CollegeOrUniversity","name":"National University of Sciences and Technology"},"sameAs":["https://github.com/hamzariaz970","https://www.linkedin.com/in/hamzariaz970/","https://scholar.google.com/citations?user=5EgASuIAAAAJ"]}
@@ -226,7 +226,7 @@
           </ol>
         </section>
       </div>
-      <section class="education-section" aria-labelledby="education-title">
+      <section id="education" class="education-section" aria-labelledby="education-title">
         <div class="education-heading">
           <div><h3 id="education-title">Education</h3><p>Newest first</p></div>
           <div class="education-controls" role="group" aria-label="Browse education" hidden>
@@ -236,11 +236,18 @@
         </div>
         <ol class="education-list" id="education-list" tabindex="0" aria-label="Education, newest first">
           <li class="education-card" data-year="2026">
-            <p class="education-date">2022–2026</p>
-            <h4>BS Computer Science</h4>
-            <p class="education-school">NUST, Islamabad</p>
-            <div class="education-result"><span>CGPA</span><strong>3.64 <small>/ 4.0</small></strong></div>
-            <p class="education-detail">Merit-based scholarship, Fall 2024<br>Top 10 in batch</p>
+            <p class="education-date"><time datetime="2022-09">September 2022</time> – <time datetime="2026-06">June 2026</time></p>
+            <h4>Bachelor of Science in Computer Science</h4>
+            <p class="education-school">National University of Sciences &amp; Technology (NUST), Islamabad, Pakistan</p>
+            <dl class="education-result">
+              <div><dt>CGPA</dt><dd>3.64 <small>/ 4.0</small></dd></div>
+              <div><dt>Graduation rank</dt><dd>11th <small>(top 10%)</small></dd></div>
+            </dl>
+            <p class="education-detail"><strong>Fall 2024</strong> · Dean’s Honour List and Merit-Based Scholarship. I ranked among the top three students in my cohort that semester.</p>
+            <details class="coursework">
+              <summary>Selected coursework <span aria-hidden="true">+</span></summary>
+              <p>Linear Algebra, Probability and Statistics, Machine Learning, Deep Learning, and Large Language Models.</p>
+            </details>
             <button class="button secondary transcript-button" type="button" aria-haspopup="dialog" aria-controls="transcript-dialog" hidden>Show transcript <span aria-hidden="true">↗</span></button>
           </li>
           <li class="education-card" data-year="2021" data-tone="lilac">
