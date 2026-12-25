@@ -36,6 +36,7 @@ jobs:
           mkdir _site
           cp index.html styles.css script.js robots.txt sitemap.xml .nojekyll _site/
           cp -R assets _site/assets
+          cp -R analytics _site/analytics
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
