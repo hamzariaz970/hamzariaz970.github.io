@@ -1,12 +1,8 @@
-/* Optional portfolio analytics. Do not send page text, input, referrer paths or URL parameters. */
+/* Each page load is independent. Send only predefined actions, elapsed time and referral host. */
 (() => {
   'use strict';
   const endpoint = 'https://ssxtalenqpjnzuewqgzh.supabase.co/functions/v1/portfolio';
   const isCV = location.pathname === '/assets/cv.html';
-  const key = 'portfolio.analytics.v1';
-  const consent = document.querySelector('#analytics-choice');
-  const controls = document.querySelector('#analytics-settings');
-  const blocked = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
   const cvLinks = document.querySelectorAll('a[href*="Hamza_Riaz_CV.pdf"]:not([download])');
   const pdf = document.querySelector('#cv-document');
   let visit = null;
@@ -16,18 +12,22 @@
   const visibleSections = new Set();
   let observer;
 
-  function readChoice() {
+  function skipAnalytics() {
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || !crypto.randomUUID) return true;
+    // Honor an earlier refusal until its original expiry. Retire any old browser ID.
     try {
-      const choice = JSON.parse(localStorage.getItem(key));
-      if (choice?.until > Date.now()) return choice;
-      if (choice) localStorage.removeItem(key);
-    } catch { /* Storage can be disabled. */ }
-    return null;
+      const key = 'portfolio.analytics.v1';
+      const old = JSON.parse(localStorage.getItem(key));
+      if (old?.visitor === null && old.until > Date.now()) return true;
+      if (old) localStorage.removeItem(key);
+    } catch { /* The counter works without browser storage. */ }
+    return false;
   }
 
   function referringHost() {
     try {
       const host = new URL(document.referrer).hostname;
+      if (!host.includes('.') || /^[0-9.]+$/.test(host)) return '';
       return host === location.hostname ? 'portfolio' : host;
     } catch { return ''; }
   }
@@ -39,13 +39,12 @@
     visit.since = document.hidden ? null : now;
   }
 
-  function send(kind, target = '', locationFields = {}) {
+  function send(kind, target = '') {
     if (!visit) return;
-    if (Date.now() >= visit.until) { stop(); return; }
     tick();
     const body = JSON.stringify({
-      key: 'sb_publishable_z2NaYaEOTdWwr0Bt2YokFw_dCzYJNi1', ...locationFields,
-      visitor: visit.visitor, visit: visit.id, page: isCV ? 'cv' : 'portfolio',
+      key: 'sb_publishable_z2NaYaEOTdWwr0Bt2YokFw_dCzYJNi1',
+      visit: visit.id, page: isCV ? 'cv' : 'portfolio',
       seq: visit.seq++, kind, target, visible: Math.round(visit.visible), ref: visit.ref
     });
     // No credentials, third-party scripts or retry queues. Analytics must never block navigation.
@@ -72,18 +71,10 @@
     visit.started = true;
     visit.since = performance.now();
     send('open');
-    const id = visit.id;
-    fetch('https://api.db-ip.com/v2/free/self', {
-      credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout?.(4000)
-    }).then(response => response.ok ? response.json() : null).then(place => {
-      if (visit?.id === id && place?.countryCode) {
-        send('location', '', {country: place.countryCode, region: place.stateProv, city: place.city});
-      }
-    }).catch(() => {});
     heartbeat = setInterval(() => {
       if (!document.hidden) send('time');
     }, 30000);
-    if (!isCV) {
+    if (!isCV && 'IntersectionObserver' in window) {
       // Record the section after it stays in the visible area for 750 ms.
       observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
@@ -129,10 +120,10 @@
     for (const a of cvLinks) if (a.dataset.pdf) a.href = a.dataset.pdf;
   }
 
-  function activate(choice) {
+  function activate() {
     stop();
-    if (blocked || !choice?.visitor || !crypto.randomUUID) return;
-    visit = { ...choice, id: crypto.randomUUID(), ref: referringHost(), seq: 0,
+    if (skipAnalytics()) return;
+    visit = { id: crypto.randomUUID(), ref: referringHost(), seq: 0,
       visible: 0, since: null, started: false, viewed: false };
     if (!isCV && navigator.pdfViewerEnabled && !/iPhone|iPad|iPod/.test(navigator.userAgent)) {
       for (const a of cvLinks) {
@@ -142,33 +133,6 @@
     }
     openVisit();
   }
-
-  function choose(allow) {
-    const choice = {visitor: allow && !blocked ? crypto.randomUUID() : null,
-      until: Date.now() + 90 * 86400000};
-    try { localStorage.setItem(key, JSON.stringify(choice)); } catch { /* This page only. */ }
-    if (consent) consent.hidden = true;
-    activate(choice);
-  }
-
-  const saved = readChoice();
-  if (consent && controls && !blocked && crypto.randomUUID) {
-    controls.hidden = false;
-    controls.addEventListener('click', () => {
-      consent.hidden = !consent.hidden;
-      if (!consent.hidden) consent.querySelector('button').focus();
-    });
-    consent.hidden = !!saved;
-    consent.querySelector('[data-allow]').addEventListener('click', () => choose(true));
-    consent.querySelector('[data-decline]').addEventListener('click', () => choose(false));
-  }
-  window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) {
-      const preference = readChoice();
-      if (consent) consent.hidden = blocked || !!preference;
-      activate(preference);
-    }
-  });
 
   function clicked(event) {
     if (!visit?.started || !event.isTrusted || (event.type === 'auxclick' && event.button !== 1)) return;
@@ -201,7 +165,7 @@
     stop();
   });
   window.addEventListener('pageshow', event => {
-    if (event.persisted) activate(readChoice());
+    if (event.persisted) activate();
   });
-  activate(saved);
+  activate();
 })();

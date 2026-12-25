@@ -107,7 +107,7 @@ async function openReport(session) {
     rows.push(...batch.rows);
     offset = batch.next;
   } while (offset !== null);
-  const {render} = await import('./report.js?v=1');
+  const {render} = await import('./report.js?v=2');
   if (until <= Date.now()) return logout(ticket);
   // Only the server's fixed layout is HTML. All data fields use textContent.
   report.innerHTML = layout;

@@ -8,7 +8,8 @@ const labels = {
   cv_open:'CV link', cv_view:'CV viewer loaded', cv_download:'Download requested'
 };
 const duration = s => s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + s % 60 + 's';
-const locationOf = r => [r.city,r.region,r.country].filter(Boolean).join(', ') || 'Unknown';
+const countries = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'],{type:'region'}) : null;
+const locationOf = r => r.country ? (countries?.of(r.country) || r.country) : 'Unknown';
 const sourceOf = r => r.referrer || 'Direct or unavailable';
 const pageOf = r => r.page === 'cv' ? 'CV viewer' : 'Portfolio';
 const get = id => document.getElementById(id);
@@ -41,9 +42,9 @@ function summary(rows, pages, now, days) {
   const sum = (records, key) => records.reduce((total,r) => total + r[key], 0);
   const avg = pages.length ? duration(Math.round(sum(pages,'seconds') / pages.length)) : '—';
   const metrics = [
-    ['Portfolio visits',pages.length], ['Browsers',new Set(rows.map(r=>r.visitor)).size],
+    ['Portfolio visits',pages.length], ['With a click',pages.filter(r=>r.clicks>0).length],
     ['Clicks',sum(rows,'clicks')], ['Avg. visible time',avg], ['CV link clicks',sum(rows,'opens')],
-    ['CV viewer loads',sum(rows,'views')], ['CV downloads',sum(rows,'downloads')]
+    ['CV viewer loads',sum(rows,'views')], ['Download clicks',sum(rows,'downloads')]
   ];
   get('stats').replaceChildren(...metrics.map(([name,value]) => {
     const tile = element('div');
@@ -66,11 +67,11 @@ function summary(rows, pages, now, days) {
   get('end').textContent = calendar.format(now);
 }
 
-function visit(row, select) {
+function visit(row) {
   const details = element('details');
   const heading = element('summary');
   const fields = [
-    [timestamp.format(Date.parse(row.started)),pageOf(row) + ' · ' + row.visitor.slice(0,8)],
+    [timestamp.format(Date.parse(row.started)),pageOf(row)],
     [locationOf(row),row.browser + ' · ' + row.device],
     [sourceOf(row),'Referring site'], [duration(row.seconds),'Visible'], [row.clicks,'Clicks']
   ];
@@ -79,8 +80,6 @@ function visit(row, select) {
     field.append(element('b',value),element('small',caption));
     heading.append(field);
   }
-  const button = element('button','Show visits from this browser');
-  button.onclick = () => select(row.visitor);
   const timeline = element('ol');
   for (const action of [{at:row.started,target:pageOf(row)},...row.actions]) {
     const item = element('li');
@@ -88,7 +87,7 @@ function visit(row, select) {
       element('span',labels[action.kind] || 'Opened'),element('b',action.target));
     timeline.append(item);
   }
-  details.append(heading,button,timeline);
+  details.append(heading,timeline);
   return details;
 }
 
@@ -96,14 +95,13 @@ export function render(all) {
   const now = Date.now();
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   let days = 90;
-  let browser = '';
   let cvOnly = false;
   let rows;
   let shown;
 
   function more() {
     const next = rows.slice(shown,shown+30);
-    for (const r of next) get('visits').append(visit(r, id => {browser = id; update();}));
+    for (const r of next) get('visits').append(visit(r));
     shown += next.length;
     get('more').hidden = shown === rows.length;
   }
@@ -111,15 +109,13 @@ export function render(all) {
   function update() {
     const q = get('search').value.trim().toLowerCase();
     rows = all.filter(r =>
-      now - Date.parse(r.started) <= days * day && (!browser || r.visitor === browser) &&
+      now - Date.parse(r.started) <= days * day &&
       (!cvOnly || r.page === 'cv' || r.opens + r.views + r.downloads > 0) &&
-      (!q || [r.visitor,locationOf(r),sourceOf(r),r.device,r.browser,pageOf(r),...r.actions.map(a=>a.target)]
+      (!q || [locationOf(r),sourceOf(r),r.device,r.browser,pageOf(r),...r.actions.map(a=>a.target)]
         .join(' ').toLowerCase().includes(q))
     );
     const pages = rows.filter(r => r.page === 'portfolio');
     const actions = rows.flatMap(r => r.actions);
-    get('clear').hidden = !browser;
-    get('clear').textContent = 'Clear browser ' + browser.slice(0,8) + ' ×';
     get('cv').setAttribute('aria-pressed',String(cvOnly));
     for (const button of get('range').children) {
       button.setAttribute('aria-pressed',String(Number(button.dataset.days) === days));
@@ -131,13 +127,12 @@ export function render(all) {
     rank('links',actions.filter(a => a.kind !== 'section' && a.kind !== 'cv_view').map(a => a.target));
     get('visits').replaceChildren();
     if (!rows.length) get('visits').append(element('p',all.length ?
-      'No visits match these filters.' : 'Visits will appear here after someone allows analytics.'));
+      'No visits match these filters.' : 'No visits recorded yet.'));
     shown = 0;
     more();
   }
   get('updated').textContent = 'Updated ' + timestamp.format(now) + ' · ' + zone;
   get('range').onclick = e => { if (e.target.dataset.days) {days = Number(e.target.dataset.days); update();} };
-  get('clear').onclick = () => { browser = ''; update(); };
   get('cv').onclick = () => { cvOnly = !cvOnly; update(); };
   get('search').oninput = update;
   get('more').onclick = more;
