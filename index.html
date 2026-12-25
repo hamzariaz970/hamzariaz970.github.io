@@ -26,7 +26,7 @@
         : prefersDark ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
   <script src="script.js?v=5" defer></script>
   <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Person","name":"Hamza Riaz","url":"https://hamzariaz970.github.io/","image":"https://hamzariaz970.github.io/assets/hamza-riaz.jpg","email":"mailto:hamzariaz999@gmail.com","alumniOf":{"@type":"CollegeOrUniversity","name":"National University of Sciences and Technology"},"sameAs":["https://github.com/hamzariaz970","https://www.linkedin.com/in/hamzariaz970/","https://scholar.google.com/citations?user=5EgASuIAAAAJ"]}
@@ -144,12 +144,15 @@
       </div>
       <p class="sr-only" id="project-count" role="status" aria-live="polite"></p>
       <div class="project-grid">
-        <article class="project-card" data-category="ai apps">
-          <div class="project-top"><span class="project-symbol sage" aria-hidden="true">↔</span><span class="project-type">Conversational AI · Leadership</span></div>
+        <article id="seecs-ai-receptionist" class="project-card" data-category="ai apps">
+          <div class="project-top"><span class="project-symbol sage" aria-hidden="true">↔</span><span class="project-type">Conversational AI · <time datetime="2024-12">December 2024</time></span></div>
           <h3>SEECS AI Receptionist</h3>
-          <p>A voice-enabled university receptionist prototype with document retrieval and a 3D avatar. I co-led 42 students across eight teams, coordinating the speech, retrieval, backend, and avatar work.</p>
-          <details class="project-detail"><summary>Leadership & recognition <span aria-hidden="true">+</span></summary><p>NUST leadership praised both co-leads and requested campus-wide deployment on the university’s supercomputer.</p></details>
-          <div class="card-footer"><div class="tech-list"><span>Speech</span><span>Retrieval</span><span>3D avatar</span></div><a href="https://github.com/hamzariaz970/SEECS-AI-Receptionist" aria-label="View SEECS AI Receptionist code on GitHub" target="_blank" rel="noopener" aria-describedby="new-tab-note">Code <span aria-hidden="true">↗</span></a></div>
+          <p>I designed the architecture for a voice-enabled university receptionist prototype that answers questions about degree programs, faculty, campus facilities, and class schedules. I built its adaptive RAG pipeline to check retrieved documents for relevance and fall back to web search when needed.</p>
+          <details class="project-detail">
+            <summary>Co-lead · 42 students across eight teams <span aria-hidden="true">+</span></summary>
+            <p>I coordinated the integration of speech, retrieval, backend, and 3D avatar components. After the demo, NUST leadership praised the prototype and requested campus-wide deployment on the university’s supercomputer.</p>
+          </details>
+          <div class="card-footer"><div class="tech-list"><span>Speech</span><span>Adaptive RAG</span><span>3D avatar</span></div><a href="https://github.com/hamzariaz970/SEECS-AI-Receptionist" aria-label="View SEECS AI Receptionist code on GitHub" target="_blank" rel="noopener" aria-describedby="new-tab-note">Code <span aria-hidden="true">↗</span></a></div>
         </article>
         <article class="project-card" data-category="ai apps">
           <div class="project-top"><span class="project-symbol lilac" aria-hidden="true">✳</span><span class="project-type">Local AI · Tool use</span></div>
@@ -194,7 +197,27 @@
           <p>My earlier interest in medicine stayed with me. My research on medical triage and radiology reporting led me to questions about the reliability of AI systems and the evidence behind their decisions. As LLM agents began to emerge, I was fascinated by what they could do. Their progress has been impressive, but they can still be expensive to use, and their decisions are not always reliable.</p>
           <p>At the CLU Lab, I worked on distilling a language model’s knowledge into reusable symbolic rules, so new examples could be classified without calling the model each time. I want to keep working on making language models and agents more reliable and efficient, so more people can afford to use and benefit from them. I also want to find better ways to study their internal knowledge and understand how it shapes their behavior. These are questions I hope to pursue during my PhD.</p>
           <p>In my free time, I love playing video games and I’m a huge Chelsea football fan.</p>
-          <div class="tools"><h3>Tools I work with</h3><p>Python · C++ · PyTorch · Hugging Face · vLLM · Ollama · FAISS · Flask · React · Git</p></div>
+          <section id="tools" class="tools" aria-labelledby="tools-title">
+            <h3 id="tools-title">Tools I work with</h3>
+            <dl>
+              <div>
+                <dt>Programming and tools</dt>
+                <dd>Python, C++, Git, SQL (MySQL)</dd>
+              </div>
+              <div>
+                <dt>Machine learning</dt>
+                <dd>PyTorch, TensorFlow, scikit-learn, Optuna, Hugging Face Transformers, PEFT</dd>
+              </div>
+              <div>
+                <dt>LLM systems</dt>
+                <dd>vLLM, Ollama, LangChain, RAG, FAISS</dd>
+              </div>
+              <div>
+                <dt>Data analysis</dt>
+                <dd>NumPy, Pandas, Matplotlib</dd>
+              </div>
+            </dl>
+          </section>
         </div>
         <section id="research-experience" aria-labelledby="experience-title">
           <h3 id="experience-title">Research experience</h3>
