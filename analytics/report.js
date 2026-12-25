@@ -9,7 +9,11 @@ const labels = {
 };
 const duration = s => s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + s % 60 + 's';
 const countries = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'],{type:'region'}) : null;
-const locationOf = r => r.country ? (countries?.of(r.country) || r.country) : 'Unknown';
+const countryOf = r => r.country ? (countries?.of(r.country) || r.country) : 'Unknown';
+function locationOf(r) {
+  const parts = [r.city, r.region, r.country && countryOf(r)].filter(Boolean);
+  return [...new Set(parts)].join(', ') || 'Unknown';
+}
 const sourceOf = r => r.referrer || 'Direct or unavailable';
 const pageOf = r => r.page === 'cv' ? 'CV viewer' : 'Portfolio';
 const get = id => document.getElementById(id);
@@ -134,7 +138,8 @@ export function render(all) {
       button.setAttribute('aria-pressed',String(Number(button.dataset.days) === days));
     }
     summary(rows,pages,now,days);
-    rank('locations',pages.map(locationOf));
+    rank('locations',pages.map(countryOf));
+    if (get('cities')) rank('cities',pages.filter(r => r.city).map(locationOf));
     rank('sources',pages.map(sourceOf));
     rank('sections',actions.filter(a => a.kind === 'section').map(a => a.target.replaceAll('-',' ')));
     rank('links',actions.filter(a => a.kind !== 'section' && a.kind !== 'cv_view').map(a => a.target));

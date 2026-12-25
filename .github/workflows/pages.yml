@@ -31,12 +31,39 @@ jobs:
         run: python -m unittest discover -s scripts/tests
       - name: Refresh abstracts
         run: python scripts/update_abstracts.py --published-cache https://hamzariaz970.github.io/assets/abstracts.json
+      - name: Select the monthly DB-IP City Lite release
+        id: release
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: cities
+        with:
+          path: geoip
+          key: cities-${{ hashFiles('scripts/build_city_index.py') }}-${{ steps.release.outputs.month }}
+          restore-keys: cities-${{ hashFiles('scripts/build_city_index.py') }}-
+      - name: Build the public city database, keeping the previous release on failure
+        id: geodata
+        if: steps.cities.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          MONTH: ${{ steps.release.outputs.month }}
+        run: |
+          curl -fsSL --max-time 60 "https://download.db-ip.com/free/dbip-city-lite-$MONTH.csv.gz" -o cities.csv.gz
+          python scripts/build_city_index.py cities.csv.gz new-geoip "$MONTH"
+          if [ -d geoip ]; then mv geoip previous-geoip; fi
+          mv new-geoip geoip
+      - uses: actions/cache/save@v6
+        if: steps.geodata.outcome == 'success'
+        with:
+          path: geoip
+          key: ${{ steps.cities.outputs.cache-primary-key }}
       - name: Prepare the public site
         run: |
           mkdir _site
           cp index.html styles.css script.js robots.txt sitemap.xml .nojekyll _site/
           cp -R assets _site/assets
           cp -R analytics _site/analytics
+          if [ -f geoip/index.json ]; then cp -R geoip _site/geoip; fi
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
