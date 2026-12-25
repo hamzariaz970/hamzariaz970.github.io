@@ -1,0 +1,14 @@
+#analytics-settings { padding: 5px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+#analytics-choice {
+  position: fixed; bottom: 18px; right: 18px; z-index: 22;
+  width: min(376px, calc(100% - 36px)); max-height: min(72vh, 550px); overflow: auto;
+  padding: 18px 20px; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 38px #0001;
+}
+#analytics-title { font-size: 21px; letter-spacing: -.25px; }
+#analytics-choice p { font-size: 14px; line-height: 1.5; margin-top: 8px; color: var(--muted); }
+#analytics-choice summary { padding-top: 4px; font-size: 14px; color: var(--accent-strong); }
+#analytics-choice div { display: flex; gap: 12px; margin-top: 12px; }
+#analytics-choice button { background: var(--paper); color: var(--accent-strong); min-height: 44px; font-size: 14px; border: 1px solid var(--line); border-radius: 9px; flex: 1; }
+#analytics-choice button:hover { border-color: var(--accent); }
+@media print { #analytics-choice, #analytics-settings { display: none; } }
