@@ -20,6 +20,19 @@ function element(tag, value) {
   return node;
 }
 
+// Explain the exclusions in assets/visits.js without sending a test visit.
+function exclusionReason() {
+  if (navigator.globalPrivacyControl) return 'Global Privacy Control is on.';
+  if (navigator.doNotTrack === '1') return 'Do Not Track is on.';
+  if (!crypto.randomUUID) return 'This browser lacks support for random visit IDs.';
+  try {
+    const choice = JSON.parse(localStorage.getItem('portfolio.analytics.v1'));
+    if (choice?.visitor === null && choice.until > Date.now()) {
+      return 'An earlier opt-out is active until ' + timestamp.format(choice.until) + '.';
+    }
+  } catch { /* Storage is optional on the public site. */ }
+}
+
 function rank(id, names) {
   const counts = new Map();
   for (const name of names) counts.set(name, (counts.get(name) || 0) + 1);
@@ -132,6 +145,14 @@ export function render(all) {
     more();
   }
   get('updated').textContent = 'Updated ' + timestamp.format(now) + ' · ' + zone;
+  const reason = exclusionReason();
+  if (reason) {
+    const notice = element('p');
+    notice.id = 'browser-notice';
+    notice.append(element('strong', reason), ' This browser’s portfolio and CV visits are excluded. ',
+      'To test, visit your portfolio from another profile that allows analytics, then select Refresh here.');
+    get('updated').after(notice);
+  }
   get('range').onclick = e => { if (e.target.dataset.days) {days = Number(e.target.dataset.days); update();} };
   get('cv').onclick = () => { cvOnly = !cvOnly; update(); };
   get('search').oninput = update;

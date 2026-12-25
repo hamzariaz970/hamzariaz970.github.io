@@ -41,6 +41,7 @@ button[aria-pressed=true],.primary {background:var(--accent); border-color:var(-
 .controls {margin:32px 0 12px}
 #search {margin-left:auto; width:250px}
 #updated {margin-bottom:18px}
+#browser-notice {margin-bottom:18px; padding:12px 16px; border-radius:11px; background:var(--base); font-size:14px}
 .stats {display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:22px 12px}
 .stats strong {display:block; font-size:26px; font-weight:550; margin-top:5px; letter-spacing:-.8px}
 #trend {height:110px; align-items:end; display:flex; gap:2px; margin:28px 0 10px; border-bottom:1px solid var(--line)}
