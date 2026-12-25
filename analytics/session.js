@@ -52,7 +52,7 @@ function register() {
   input.value = JSON.stringify({
     name:'HamzaRiaz970 Portfolio Login', url:address, redirect_url:address, callback_urls:[address],
     description:'Sign in to the private analytics dashboard for hamzariaz970.github.io.',
-    public:false, default_permissions:{}, default_events:[], hook_attributes:{active:false}
+    public:false, default_permissions:{}, default_events:[], hook_attributes:{url:endpoint, active:false}
   });
   form.append(input);
   document.body.append(form);
